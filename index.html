@@ -3,772 +3,625 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#080d19">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090e18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MyRun">
-<title>MyRun · Running Routes</title>
+<title>MyRun</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
 :root{
-  --bg:#080d19;--panel:#111a2b;--text:#f5f7ff;
-  --muted:#9cabc5;--accent:#b9ff35;--border:#2b3b58;
-  --pink:#ff36a6;--cyan:#00d9ff;--orange:#ff941f;
+ --bg:#090e18;--panel:#121d2e;--text:#fff;--muted:#a0aec0;
+ --green:#baff35;--pink:#ff38a6;--cyan:#00d9ff;--orange:#ff9b35;
 }
 *{box-sizing:border-box}
-html,body{
-  margin:0;width:100%;height:100%;
-  background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 body{overflow:hidden}
 button,input,select{font:inherit}
 button{cursor:pointer;touch-action:manipulation}
-#app{
-  height:100dvh;width:100%;position:relative;
-  overflow:hidden;display:flex;flex-direction:column;
-}
-
-/* CARTE : 70 % DE L'ECRAN */
-#map{
-  position:relative;flex:0 0 70%;height:70%;
-  width:100%;background:#101a2b;z-index:1;
-}
-.leaflet-container{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-.leaflet-control-zoom a{
-  width:38px!important;height:38px!important;
-  line-height:38px!important;font-size:20px!important;
-}
-.leaflet-control-attribution{font-size:9px!important}
-
+#map{position:absolute;inset:0;width:100%;height:100%;z-index:1;background:#172536}
+.leaflet-container{font-family:inherit}
 header{
-  z-index:500;position:absolute;top:0;left:0;right:0;
-  padding:calc(12px + env(safe-area-inset-top)) 16px 25px;
-  display:flex;align-items:center;justify-content:space-between;
-  pointer-events:none;
-  background:linear-gradient(180deg,rgba(8,13,25,.94),transparent);
+ position:absolute;z-index:500;top:0;left:0;right:0;
+ padding:calc(13px + env(safe-area-inset-top)) 16px 35px;
+ display:flex;justify-content:space-between;align-items:center;
+ pointer-events:none;
+ background:linear-gradient(180deg,rgba(7,12,23,.9),transparent);
 }
-.brand{font-size:25px;font-weight:950;letter-spacing:-1.3px}
-.brand span{color:var(--accent)}
-.brandSub{font-size:9px;color:#c1cce0;letter-spacing:1.5px;font-weight:800}
-.pill{
-  background:#111c2ddd;border:1px solid #53627a;
-  border-radius:30px;padding:7px 10px;
-  font-size:10px;font-weight:800;
+.brand{font-size:25px;font-weight:950;letter-spacing:-1.5px}
+.brand span{color:var(--green)}
+.subtitle{font-size:9px;letter-spacing:2px;color:#c5d0e0;font-weight:800}
+.topStatus{background:#152139dd;border:1px solid #53627a;border-radius:20px;padding:7px 10px;font-size:10px;font-weight:800}
+.floating{
+ position:absolute;z-index:700;right:14px;
+ display:grid;gap:9px;
 }
-.floatBtn{
-  position:absolute;z-index:600;right:14px;
-  top:calc(75px + env(safe-area-inset-top));
-  width:46px;height:46px;border-radius:15px;
-  background:#142039;color:white;border:1px solid #71819b;
-  font-size:21px;box-shadow:0 5px 20px #0008;
+.floating.top{top:calc(85px + env(safe-area-inset-top))}
+.fab{
+ width:46px;height:46px;border:1px solid #63758e;
+ border-radius:16px;background:#111d31ed;color:white;
+ font-size:20px;box-shadow:0 5px 18px #0007;
+ backdrop-filter:blur(15px);
 }
-
-/* INTERFACE : 30 % DE L'ECRAN */
-.sheet{
-  position:relative;z-index:2000;
-  flex:0 0 30%;height:30%;min-height:0;
-  width:100%;overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
-  padding:9px 13px calc(13px + env(safe-area-inset-bottom));
-  background:linear-gradient(160deg,#14213a,#080e1b);
-  border-top:1px solid #536783;
-  box-shadow:0 -8px 25px #0006;
-  pointer-events:auto;touch-action:pan-y;
+.fab.primary{background:var(--green);color:#152000;border:0;font-weight:900}
+.bottomNav{
+ position:absolute;z-index:800;left:12px;right:12px;
+ bottom:calc(12px + env(safe-area-inset-bottom));
+ min-height:66px;padding:8px;
+ display:flex;align-items:center;justify-content:space-around;gap:6px;
+ background:rgba(12,21,36,.91);
+ border:1px solid #50627d;border-radius:22px;
+ box-shadow:0 8px 35px #0009;backdrop-filter:blur(20px);
 }
-.sheetHead{
-  display:flex;align-items:center;justify-content:space-between;
-  min-height:32px;margin-bottom:8px;
+.navItem{
+ flex:1;min-width:0;background:transparent;border:0;
+ color:#aab8cb;border-radius:14px;padding:7px 3px;
+ display:flex;flex-direction:column;align-items:center;gap:4px;
+ font-size:9px;font-weight:800;
 }
-.sheetTitle{font-size:15px;font-weight:950}
-.sheetSub{font-size:9px;color:var(--muted);margin-top:2px}
+.navItem .ico{font-size:19px;line-height:20px}
+.navItem.active{color:var(--green);background:#26364b}
+.navItem.generate{background:var(--green);color:#152000}
+.navItem.generate .ico{font-weight:950}
+.panel{
+ position:absolute;z-index:1000;left:10px;right:10px;
+ bottom:calc(88px + env(safe-area-inset-bottom));
+ max-height:72dvh;overflow-y:auto;overscroll-behavior:contain;
+ -webkit-overflow-scrolling:touch;
+ background:rgba(13,23,39,.97);border:1px solid #465b79;
+ border-radius:23px;padding:15px;
+ box-shadow:0 12px 45px #000b;backdrop-filter:blur(22px);
+ display:none;
+}
+.panel.open{display:block}
+.panelHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.panelTitle{font-size:17px;font-weight:950}
+.close{
+ width:34px;height:34px;border-radius:11px;border:1px solid #536783;
+ background:#22324b;color:white;font-size:19px;
+}
 .section{
-  background:#111d31;border:1px solid #2e405e;
-  border-radius:13px;padding:10px;margin-bottom:8px;
+ background:#142137;border:1px solid #2c405e;
+ border-radius:14px;padding:11px;margin-bottom:10px;
 }
-.sectionTitle{
-  font-size:10px;font-weight:900;letter-spacing:.5px;
-  color:#dfe8f7;margin-bottom:8px;
-}
-label{
-  display:block;color:var(--muted);
-  font-size:10px;font-weight:700;margin-bottom:5px;
-}
+.sectionTitle{font-size:10px;letter-spacing:.8px;font-weight:900;color:#dce7f8;margin-bottom:9px}
+label{display:block;color:var(--muted);font-size:10px;font-weight:700;margin-bottom:5px}
 input,select{
-  width:100%;min-width:0;background:#091426;color:white;
-  border:1px solid #405477;border-radius:10px;
-  padding:9px;font-size:13px;min-height:39px;outline:none;
+ width:100%;min-height:40px;padding:9px;
+ border:1px solid #435879;border-radius:10px;
+ color:white;background:#091426;font-size:13px;
 }
-input:focus,select:focus{border-color:var(--accent)}
-.field{margin-bottom:8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.modeSwitch{
-  display:grid;grid-template-columns:1fr 1fr;gap:5px;
-  background:#081222;padding:4px;border-radius:10px;margin-bottom:9px;
+.field{margin-bottom:9px}
+.switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#091426;padding:4px;border-radius:10px;margin-bottom:10px}
+.switch button{border:0;border-radius:8px;background:transparent;color:#aab8cb;padding:9px;font-size:11px;font-weight:850}
+.switch button.active{background:var(--green);color:#172000}
+.rangeLine{display:flex;justify-content:space-between;align-items:center}
+.rangeLine strong{font-size:13px;color:var(--green)}
+input[type=range]{padding:0;height:24px;min-height:24px;accent-color:var(--green);border:0;background:transparent}
+.hint{font-size:9px;color:var(--muted);line-height:1.45;margin-top:4px}
+.action{
+ width:100%;min-height:45px;padding:11px;
+ border:0;border-radius:12px;background:var(--green);
+ color:#172000;font-size:12px;font-weight:950;
 }
-.modeSwitch button{
-  border:0;background:transparent;color:var(--muted);
-  border-radius:8px;padding:8px;font-size:11px;font-weight:800;
+.action:disabled{opacity:.5}
+.status{font-size:10px;color:#aebdd0;line-height:1.5;margin:9px 2px;white-space:pre-wrap}
+.error{color:#ff8190}
+.progress{height:3px;border-radius:5px;background:#273a55;overflow:hidden}
+.progress div{height:100%;width:0;background:var(--green)}
+.resultsPanel{
+ position:absolute;z-index:600;left:12px;right:12px;
+ bottom:calc(91px + env(safe-area-inset-bottom));
+ max-height:35dvh;overflow-y:auto;
+ display:none;pointer-events:none;
 }
-.modeSwitch button.active{background:var(--accent);color:#152000}
-.rangeBox{
-  background:#091426;border:1px solid #2e405e;
-  border-radius:10px;padding:9px;margin-bottom:8px;
+.resultsPanel.open{display:block}
+.result{
+ pointer-events:auto;margin-bottom:7px;
+ border-radius:15px;padding:10px 12px;
+ background:rgba(16,28,47,.90);border:1px solid #536783;
+ backdrop-filter:blur(15px);cursor:pointer;
+ transition:opacity .2s,border .2s,transform .2s;
 }
-.rangeHead{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.rangeHead label{margin:0}
-.rangeValue{font-size:13px;font-weight:900;color:var(--accent)}
-input[type=range]{
-  padding:0;height:24px;min-height:24px;
-  accent-color:var(--accent);border:0;background:transparent;
+.result.selected{border:2px solid var(--green);padding:9px 11px;background:rgba(21,36,55,.97);box-shadow:0 0 20px #baff3522}
+.result.dimmed{opacity:.42;filter:saturate(.25)}
+.resultTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.resultName{font-size:12px;font-weight:950}
+.resultTag{font-size:8px;font-weight:900;background:var(--green);color:#172000;padding:5px 7px;border-radius:20px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+.stat strong{display:block;font-size:12px}
+.stat small{font-size:8px;color:#aebdd0}
+.export{
+ width:100%;min-height:40px;margin-top:7px;
+ background:#1b2b44;border:1px solid #607795;
+ border-radius:11px;color:white;font-size:10px;font-weight:900;
 }
-.hint{font-size:9px;color:var(--muted);line-height:1.4;margin-top:3px}
-.primary{
-  width:100%;border:0;border-radius:12px;padding:12px;
-  background:linear-gradient(110deg,#c7ff38,#8dff00);
-  color:#142000;font-size:12px;font-weight:950;
-  letter-spacing:.5px;min-height:44px;
+.toast{
+ position:absolute;z-index:1200;left:50%;transform:translateX(-50%);
+ top:calc(85px + env(safe-area-inset-top));
+ background:#14233b;border:1px solid #536783;border-radius:20px;
+ padding:9px 14px;font-size:10px;display:none;
 }
-.primary:disabled{opacity:.5}
-.smallBtn{
-  background:#263753;color:#dce7fa;
-  border:1px solid #526783;border-radius:10px;
-  padding:9px 10px;font-size:10px;font-weight:800;
-  min-height:38px;width:100%;
-}
-.status{font-size:10px;color:var(--muted);line-height:1.4;margin:7px 2px;white-space:pre-wrap}
-.error{color:#ff7182}
-.progress{height:3px;background:#263650;border-radius:5px;overflow:hidden}
-.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
-.resultsTitle{font-size:12px;font-weight:900;margin:12px 2px 7px}
-.route{
-  background:linear-gradient(120deg,#1b2b47,#111e33);
-  border:1px solid #3c506f;border-radius:12px;
-  padding:10px;margin-top:7px;cursor:pointer;
-}
-.route.selected{
-  border:2px solid var(--accent);padding:9px;
-  box-shadow:0 0 0 2px #b9ff3522;
-}
-.routeTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.routeName{font-size:12px;font-weight:900}
-.tag{
-  font-size:8px;font-weight:900;color:#111a28;
-  background:var(--accent);padding:5px 8px;border-radius:20px;
-}
-.routeStats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:9px}
-.stat strong{display:block;font-size:13px;font-weight:900}
-.stat small{font-size:8px;color:var(--muted)}
-.surface{font-size:9px;color:#b9c7dc;line-height:1.4;margin:8px 0 0}
-.exportBtn{
-  margin-top:9px;background:#263753;color:white;
-  border:1px solid #617797;width:100%;
-  border-radius:10px;padding:11px;font-size:10px;font-weight:900;
-}
+.toast.show{display:block}
 .hidden{display:none!important}
-
 @media(min-width:800px){
-  #app{display:block}
-  #map{position:absolute;inset:0;width:100%;height:100%}
-  .sheet{
-    position:absolute;left:20px;bottom:20px;
-    width:390px;height:70vh;max-height:70vh;
-    border-radius:22px;border:1px solid #435471;
-    padding:14px;
-  }
-  .floatBtn{top:85px;right:22px}
-  header{padding:20px 25px}
-}
-@media(max-width:380px){
-  .sheet{padding-left:10px;padding-right:10px}
-  .routeStats{grid-template-columns:repeat(2,1fr)}
+ .panel{left:auto;right:20px;bottom:100px;width:400px;max-height:75vh}
+ .resultsPanel{left:20px;right:auto;width:360px;bottom:100px;max-height:55vh}
+ .bottomNav{left:50%;right:auto;transform:translateX(-50%);width:420px}
+ .floating{right:25px}
 }
 </style>
 </head>
-
 <body>
-<div id="app">
-
-<header>
-  <div>
-    <div class="brand">MY<span>RUN</span></div>
-    <div class="brandSub">RUN YOUR WAY</div>
-  </div>
-  <div class="pill">RUNNING ROUTES</div>
-</header>
 
 <div id="map"></div>
-<button class="floatBtn" id="gpsBtn" title="Ma position GPS">◎</button>
 
-<div class="sheet" id="sheet">
-  <div class="sheetHead">
-    <div>
-      <div class="sheetTitle">Prépare ta sortie</div>
-      <div class="sheetSub">Tes réglages · Tes itinéraires</div>
-    </div>
-    <span class="pill">MYRUN</span>
-  </div>
+<header>
+ <div>
+  <div class="brand">MY<span>RUN</span></div>
+  <div class="subtitle">RUN YOUR WAY</div>
+ </div>
+ <div class="topStatus" id="gpsStatus">● PRÊT</div>
+</header>
 
-  <div id="settings">
-    <div class="section">
-      <div class="sectionTitle">POINT DE DÉPART</div>
-      <div class="field">
-        <label for="address">Adresse ou ville</label>
-        <input id="address" value="Saint-Philbert-de-Grand-Lieu, France" placeholder="Ton point de départ">
-      </div>
-      <div class="grid">
-        <button class="smallBtn" id="locBtn" type="button">Rechercher</button>
-        <button class="smallBtn" id="gpsBtn2" type="button">◎ Utiliser le GPS</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sectionTitle">TON OBJECTIF</div>
-      <div class="modeSwitch">
-        <button type="button" id="distanceMode" class="active">Par distance</button>
-        <button type="button" id="durationMode">Par durée</button>
-      </div>
-
-      <div id="distanceFields" class="field">
-        <label for="distance">Distance souhaitée (km)</label>
-        <input id="distance" type="number" min="2" max="60" value="15" inputmode="decimal">
-      </div>
-
-      <div id="durationFields" class="hidden">
-        <div class="field">
-          <label for="duration">Durée souhaitée (minutes)</label>
-          <input id="duration" type="number" min="20" max="720" step="5" value="120">
-        </div>
-        <div class="rangeBox">
-          <div class="rangeHead">
-            <label for="pace">Allure moyenne estimée</label>
-            <span class="rangeValue" id="paceValue">5:30 /km</span>
-          </div>
-          <input id="pace" type="range" min="300" max="720" step="5" value="330">
-          <div class="hint" id="paceHint">Ajuste selon ton niveau et le terrain.</div>
-          <div class="hint" id="distanceEstimate">Distance estimée : 21,8 km</div>
-        </div>
-      </div>
-
-      <div class="grid">
-        <div class="field">
-          <label for="elevation">Dénivelé souhaité (m)</label>
-          <input id="elevation" type="number" min="0" max="3000" value="250">
-        </div>
-        <div class="field">
-          <label for="count">Parcours à afficher</label>
-          <select id="count">
-            <option value="3" selected>3 parcours</option>
-            <option value="2">2 parcours</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="terrain">Type de parcours</label>
-        <select id="terrain">
-          <option value="mixed">Mixte</option>
-          <option value="trail">Priorité chemins et sentiers</option>
-          <option value="road">Priorité route</option>
-        </select>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="sectionTitle">CONNEXION GRAPHHOPPER</div>
-      <div class="field">
-        <label for="apiKey">Ta clé API</label>
-        <input id="apiKey" type="password" autocomplete="off" placeholder="Clé GraphHopper">
-        <div class="hint">La clé est enregistrée uniquement dans ce navigateur.</div>
-      </div>
-    </div>
-
-    <button class="primary" id="generateBtn" type="button">GÉNÉRER MES 3 BOUCLES</button>
-    <div class="status" id="status">Prêt à calculer tes itinéraires.</div>
-    <div class="progress"><div id="progressBar"></div></div>
-  </div>
-
-  <div id="resultsArea">
-    <div class="resultsTitle">MES PARCOURS</div>
-    <div id="results" class="hint">Tes propositions apparaîtront ici.</div>
-    <button class="exportBtn hidden" id="exportBtn" type="button">↓ TÉLÉCHARGER LE GPX SÉLECTIONNÉ</button>
-  </div>
+<div class="floating top">
+ <button class="fab" id="gpsBtn" title="Ma position">◎</button>
+ <button class="fab" id="centerBtn" title="Recentrer">⌖</button>
 </div>
+
+<div class="toast" id="toast"></div>
+
+<div class="panel" id="settingsPanel">
+ <div class="panelHead">
+  <div>
+   <div class="panelTitle">Préparer ma sortie</div>
+   <div class="hint">Configure ta prochaine boucle</div>
+  </div>
+  <button class="close" id="closeSettings">×</button>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">POINT DE DÉPART</div>
+  <div class="field">
+   <label for="address">Adresse ou ville</label>
+   <input id="address" value="Saint-Philbert-de-Grand-Lieu, France" placeholder="Adresse de départ">
+  </div>
+  <div class="grid">
+   <button class="action" id="searchAddress" type="button">RECHERCHER</button>
+   <button class="action" id="gpsFromPanel" type="button">UTILISER GPS</button>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">OBJECTIF DE SORTIE</div>
+  <div class="switch">
+   <button id="modeDistance" class="active" type="button">DISTANCE</button>
+   <button id="modeDuration" type="button">DURÉE</button>
+  </div>
+  <div id="distanceBox" class="field">
+   <label for="distance">Distance souhaitée (km)</label>
+   <input id="distance" type="number" min="2" max="60" value="15">
+  </div>
+  <div id="durationBox" class="hidden">
+   <div class="field">
+    <label for="duration">Durée (minutes)</label>
+    <input id="duration" type="number" min="20" max="720" step="5" value="120">
+   </div>
+   <div class="section">
+    <div class="rangeLine">
+     <label for="pace">Allure estimée</label>
+     <strong id="paceValue">5:30 /km</strong>
+    </div>
+    <input id="pace" type="range" min="300" max="720" value="330" step="5">
+    <div class="hint" id="paceHint">Allure moyenne estimée.</div>
+    <div class="hint" id="estimate">Distance estimée : 21,8 km</div>
+   </div>
+  </div>
+  <div class="grid">
+   <div class="field">
+    <label for="elevation">Dénivelé + souhaité (m)</label>
+    <input id="elevation" type="number" min="0" max="3000" value="250">
+   </div>
+   <div class="field">
+    <label for="count">Nombre de boucles</label>
+    <select id="count"><option value="3">3 parcours</option><option value="2">2 parcours</option></select>
+   </div>
+  </div>
+  <div class="field">
+   <label for="terrain">Terrain préféré</label>
+   <select id="terrain">
+    <option value="mixed">Mixte</option>
+    <option value="trail">Chemins et sentiers</option>
+    <option value="road">Route</option>
+   </select>
+  </div>
+ </div>
+
+ <div class="section">
+  <div class="sectionTitle">CLÉ GRAPHHOPPER</div>
+  <label for="apiKey">Clé API personnelle</label>
+  <input id="apiKey" type="password" placeholder="GraphHopper API key" autocomplete="off">
+  <div class="hint">Enregistrée localement dans ce navigateur.</div>
+ </div>
+
+ <button class="action" id="generateBtn" type="button">GÉNÉRER MES BOUCLES</button>
+ <div class="status" id="status">Prêt à calculer tes itinéraires.</div>
+ <div class="progress"><div id="progressBar"></div></div>
 </div>
+
+<div class="resultsPanel" id="resultsPanel">
+ <div id="results"></div>
+ <button class="export" id="exportBtn">↓ EXPORTER LE PARCOURS SÉLECTIONNÉ EN GPX</button>
+</div>
+
+<nav class="bottomNav">
+ <button class="navItem active" id="mapNav" type="button">
+  <span class="ico">⌖</span>CARTE
+ </button>
+ <button class="navItem" id="settingsNav" type="button">
+  <span class="ico">⚙</span>RÉGLAGES
+ </button>
+ <button class="navItem generate" id="generateNav" type="button">
+  <span class="ico">＋</span>GÉNÉRER
+ </button>
+ <button class="navItem" id="routesNav" type="button">
+  <span class="ico">≋</span>PARCOURS
+ </button>
+</nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 'use strict';
-
 const $=id=>document.getElementById(id);
-const COLORS=['#ff36a6','#00d9ff','#ff941f'];
-
-let start=null,candidates=[],selected=null,layers=[],startMarker=null;
-let routeMode='distance';
-
-const map=L.map('map',{zoomControl:false}).setView([47.035,-1.641],13);
+const COLORS=['#ff38a6','#00d9ff','#ff9b35'];
+let map=L.map('map',{zoomControl:false}).setView([47.035,-1.641],13);
 L.control.zoom({position:'bottomright'}).addTo(map);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:19,attribution:'© OpenStreetMap contributors'
+ maxZoom:19,attribution:'© OpenStreetMap contributors'
 }).addTo(map);
 
-/* Clé API mémorisée dans le navigateur */
-const savedKey=localStorage.getItem('myrun_graphhopper_key');
-if(savedKey)$('apiKey').value=savedKey;
+let start=null,startMarker=null,candidates=[],selected=0,layers=[];
+let mode='distance',busy=false;
+
+const saved=localStorage.getItem('myrun_graphhopper_key');
+if(saved)$('apiKey').value=saved;
 $('apiKey').addEventListener('input',()=>{
-  localStorage.setItem('myrun_graphhopper_key',$('apiKey').value.trim());
+ localStorage.setItem('myrun_graphhopper_key',$('apiKey').value.trim());
 });
 
-/* Actualisation de la carte */
-function refreshMap(){
-  setTimeout(()=>map.invalidateSize(),250);
+function toast(msg){
+ $('toast').textContent=msg;$('toast').classList.add('show');
+ setTimeout(()=>$('toast').classList.remove('show'),2200);
 }
-
-/* Allures et objectifs */
-function formatPace(seconds){
-  const m=Math.floor(seconds/60),s=Math.round(seconds%60);
-  return m+':'+String(s).padStart(2,'0');
+function setStatus(msg,error=false){
+ $('status').textContent=msg;
+ $('status').className=error?'status error':'status';
 }
-function formatDuration(minutes){
-  const h=Math.floor(minutes/60),m=Math.round(minutes%60);
-  return h>0?h+' h '+String(m).padStart(2,'0'):m+' min';
+function setProgress(n){$('progressBar').style.width=n+'%'}
+function formatPace(s){
+ return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
 }
-function currentPaceSeconds(){return Number($('pace').value)}
-
+function formatTime(min){
+ const h=Math.floor(min/60),m=Math.round(min%60);
+ return h?h+' h '+String(m).padStart(2,'0'):m+' min';
+}
+function updatePace(){
+ $('paceValue').textContent=formatPace(Number($('pace').value))+' /km';
+ const km=Number($('duration').value)*60/Number($('pace').value);
+ $('estimate').textContent='Distance estimée : '+km.toFixed(1).replace('.',',')+' km';
+}
 function updatePaceRange(){
-  const terrain=$('terrain').value,pace=$('pace');
-  if(terrain==='road'){
-    pace.min=240;pace.max=540;
-    pace.value=Math.max(240,Math.min(540,Number(pace.value)));
-    $('paceHint').textContent='Route : de 4:00 à 9:00 min/km.';
-  }else if(terrain==='trail'){
-    pace.min=300;pace.max=900;
-    pace.value=Math.max(300,Math.min(900,Number(pace.value)));
-    $('paceHint').textContent='Trail : de 5:00 à 15:00 min/km.';
-  }else{
-    pace.min=300;pace.max=720;
-    pace.value=Math.max(300,Math.min(720,Number(pace.value)));
-    $('paceHint').textContent='Mixte : de 5:00 à 12:00 min/km.';
-  }
-  updatePaceDisplay();
+ const t=$('terrain').value,p=$('pace');
+ if(t==='trail'){p.min=300;p.max=900;p.value=Math.max(300,Math.min(900,+p.value));$('paceHint').textContent='Trail : 5:00 à 15:00 min/km.'}
+ else if(t==='road'){p.min=240;p.max=540;p.value=Math.max(240,Math.min(540,+p.value));$('paceHint').textContent='Route : 4:00 à 9:00 min/km.'}
+ else{p.min=300;p.max=720;p.value=Math.max(300,Math.min(720,+p.value));$('paceHint').textContent='Mixte : 5:00 à 12:00 min/km.'}
+ updatePace();
 }
-function updatePaceDisplay(){
-  $('paceValue').textContent=formatPace(currentPaceSeconds())+' /km';
-  const mins=Number($('duration').value)||0;
-  const km=mins*60/currentPaceSeconds();
-  $('distanceEstimate').textContent='Distance estimée : '+km.toFixed(1).replace('.',',')+' km';
-}
-function setRouteMode(mode){
-  routeMode=mode;
-  $('distanceMode').classList.toggle('active',mode==='distance');
-  $('durationMode').classList.toggle('active',mode==='duration');
-  $('distanceFields').classList.toggle('hidden',mode!=='distance');
-  $('durationFields').classList.toggle('hidden',mode!=='duration');
-}
-$('distanceMode').onclick=()=>setRouteMode('distance');
-$('durationMode').onclick=()=>setRouteMode('duration');
-$('pace').addEventListener('input',updatePaceDisplay);
-$('duration').addEventListener('input',updatePaceDisplay);
-$('terrain').addEventListener('change',updatePaceRange);
+$('modeDistance').onclick=()=>{
+ mode='distance';$('modeDistance').classList.add('active');$('modeDuration').classList.remove('active');
+ $('distanceBox').classList.remove('hidden');$('durationBox').classList.add('hidden');
+};
+$('modeDuration').onclick=()=>{
+ mode='duration';$('modeDuration').classList.add('active');$('modeDistance').classList.remove('active');
+ $('distanceBox').classList.add('hidden');$('durationBox').classList.remove('hidden');
+ updatePace();
+};
+$('pace').oninput=updatePace;$('duration').oninput=updatePace;$('terrain').onchange=updatePaceRange;
 updatePaceRange();
 
-function status(message,error=false){
-  $('status').textContent=message;
-  $('status').className=error?'status error':'status';
+function openPanel(name){
+ $('settingsPanel').classList.toggle('open',name==='settings');
+ $('resultsPanel').classList.toggle('open',name==='results'&&candidates.length>0);
+ ['mapNav','settingsNav','routesNav'].forEach(id=>$(id).classList.remove('active'));
+ if(name==='map')$('mapNav').classList.add('active');
+ if(name==='settings')$('settingsNav').classList.add('active');
+ if(name==='results')$('routesNav').classList.add('active');
+ setTimeout(()=>map.invalidateSize(),250);
 }
-function progress(value){$('progressBar').style.width=value+'%'}
+$('mapNav').onclick=()=>openPanel('map');
+$('settingsNav').onclick=()=>openPanel('settings');
+$('closeSettings').onclick=()=>openPanel('map');
+$('routesNav').onclick=()=>{
+ if(!candidates.length){toast('Génère d’abord tes parcours.');return}
+ openPanel('results');
+};
+$('generateNav').onclick=()=>{
+ openPanel('settings');
+ setTimeout(()=>generate(),180);
+};
 
-/* Calculs géographiques */
-function distance(a,b){
-  const R=6371000,rad=x=>x*Math.PI/180;
-  const dLat=rad(b[1]-a[1]),dLon=rad(b[0]-a[0]);
-  const x=Math.sin(dLat/2)**2+
-    Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLon/2)**2;
-  return 2*R*Math.asin(Math.sqrt(x));
+function locate(){
+ if(!navigator.geolocation){toast('GPS indisponible');return}
+ $('gpsStatus').textContent='● GPS...';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  start=[pos.coords.longitude,pos.coords.latitude];
+  $('address').value='Ma position GPS';showStart();
+  $('gpsStatus').textContent='● GPS OK';toast('Position enregistrée');
+ },()=>{$('gpsStatus').textContent='● GPS';toast('Position GPS inaccessible')},
+ {enableHighAccuracy:true,timeout:15000});
 }
-function routeLength(coords){
-  let total=0;
-  for(let i=1;i<coords.length;i++)total+=distance(coords[i-1],coords[i]);
-  return total;
-}
-function sampleRoute(coords,step=100){
-  const samples=[];let travelled=0,next=0;
-  for(let i=1;i<coords.length;i++){
-    const seg=distance(coords[i-1],coords[i]);
-    if(!seg)continue;
-    while(next<=travelled+seg){
-      const t=(next-travelled)/seg;
-      samples.push([
-        coords[i-1][0]+(coords[i][0]-coords[i-1][0])*t,
-        coords[i-1][1]+(coords[i][1]-coords[i-1][1])*t,
-        next
-      ]);
-      next+=step;
-    }
-    travelled+=seg;
-  }
-  return samples;
-}
-function overlapRatio(coords){
-  const samples=sampleRoute(coords,50),length=routeLength(coords);
-  let repeated=0,eligible=0;
-  for(let i=0;i<samples.length;i++){
-    const a=samples[i];
-    if(a[2]<250||a[2]>length-250)continue;
-    eligible++;let found=false;
-    for(let j=0;j<i;j++){
-      const b=samples[j];
-      if(a[2]-b[2]<300)continue;
-      if(distance(a,b)<25){found=true;break}
-    }
-    if(found)repeated++;
-  }
-  return eligible?repeated/eligible:0;
-}
-function distinctFromExisting(route,existing){
-  const a=sampleRoute(route.coords,100);
-  if(!a.length)return 1;
-  let repeated=0;
-  const otherSamples=existing.map(r=>sampleRoute(r.coords,100));
-  for(const p of a){
-    let close=false;
-    for(const samples of otherSamples){
-      for(const q of samples){
-        if(distance(p,q)<30){close=true;break}
-      }
-      if(close)break;
-    }
-    if(close)repeated++;
-  }
-  return repeated/a.length;
-}
-
-/* Analyse des surfaces */
-function surfaceRanges(details){return details?.surface||[]}
-function surfaceStats(details,coords){
-  const ranges=surfaceRanges(details);
-  if(!ranges.length)return 'Surfaces non renseignées';
-  const cumulative=[0];
-  for(let i=1;i<coords.length;i++)
-    cumulative.push(cumulative[i-1]+distance(coords[i-1],coords[i]));
-  const totals={};
-  for(const item of ranges){
-    const from=Math.max(0,Math.min(coords.length-1,Number(item[0])));
-    const to=Math.max(from,Math.min(coords.length-1,Number(item[1])));
-    const type=String(item[2]||'unknown');
-    totals[type]=(totals[type]||0)+Math.max(0,(cumulative[to]||0)-(cumulative[from]||0));
-  }
-  const sum=Object.values(totals).reduce((a,b)=>a+b,0);
-  if(!sum)return 'Surfaces non renseignées';
-  const labels={
-    ASPHALT:'Route',PAVED:'Revêtu',UNPAVED:'Non revêtu',
-    GRAVEL:'Gravier',GROUND:'Terre',DIRT:'Terre',
-    FINE_GRAVEL:'Gravier fin',GRASS:'Herbe',
-    SAND:'Sable',COBBLESTONE:'Pavés',CONCRETE:'Béton',
-    UNKNOWN:'Inconnu'
-  };
-  return Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,4)
-    .map(([k,v])=>(labels[k.toUpperCase()]||k)+' '+Math.round(v/sum*100)+'%')
-    .join(' · ');
-}
-function surfaceScore(details,coords,terrain){
-  const ranges=surfaceRanges(details);
-  if(!ranges.length)return 0;
-  const cumulative=[0];
-  for(let i=1;i<coords.length;i++)
-    cumulative.push(cumulative[i-1]+distance(coords[i-1],coords[i]));
-  let paved=0,unpaved=0,total=0;
-  for(const r of ranges){
-    const from=Math.max(0,Math.min(coords.length-1,Number(r[0])));
-    const to=Math.max(from,Math.min(coords.length-1,Number(r[1])));
-    const n=Math.max(0,(cumulative[to]||0)-(cumulative[from]||0));
-    const s=String(r[2]).toUpperCase();total+=n;
-    if(['ASPHALT','PAVED','CONCRETE','PAVING_STONES'].includes(s))paved+=n;
-    else if(['GRAVEL','GROUND','DIRT','GRASS','FINE_GRAVEL','SAND','UNPAVED'].includes(s))unpaved+=n;
-  }
-  if(!total)return 0;
-  const p=paved/total,u=unpaved/total;
-  if(terrain==='trail')return u;
-  if(terrain==='road')return p;
-  return 1-Math.abs(p-.5);
-}
-
-/* Dénivelé via Open-Meteo */
-async function getElevationGain(coords){
-  const count=Math.min(100,coords.length),samples=[];
-  for(let i=0;i<count;i++){
-    const index=Math.round(i*(coords.length-1)/(count-1));
-    samples.push(coords[index]);
-  }
-  const latitudes=samples.map(p=>p[1]).join(',');
-  const longitudes=samples.map(p=>p[0]).join(',');
-  const url='https://api.open-meteo.com/v1/elevation?latitude='+
-    encodeURIComponent(latitudes)+'&longitude='+encodeURIComponent(longitudes);
-  const response=await fetch(url);
-  if(!response.ok)throw new Error('Récupération des altitudes impossible.');
-  const data=await response.json();
-  if(!Array.isArray(data.elevation)||data.elevation.length!==samples.length)
-    throw new Error('Données d’altitude incomplètes.');
-  let gain=0,last=null;
-  for(const altitude of data.elevation){
-    if(!Number.isFinite(altitude))continue;
-    if(last!==null&&altitude-last>2)gain+=altitude-last;
-    last=altitude;
-  }
-  return Math.round(gain);
-}
-function scoreRoute(r,target,targetDplus,terrain){
-  const distancePenalty=Math.abs(r.km-target)/target;
-  const dplusPenalty=targetDplus>0?
-    Math.abs(r.dplus-targetDplus)/Math.max(targetDplus,100):0;
-  const overlapPenalty=r.overlap*3;
-  const terrainBonus=surfaceScore(r.details,r.coords,terrain);
-  return distancePenalty*3+dplusPenalty*.7+overlapPenalty-terrainBonus*.25;
-}
-
-/* Départ et géolocalisation */
-async function geocode(query){
-  if(!query.trim())throw new Error('Saisis une adresse ou une ville.');
-  status('Recherche de la position...');
-  const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(query);
-  const response=await fetch(url);
-  if(!response.ok)throw new Error('Service de recherche indisponible.');
-  const data=await response.json();
-  if(!data.length)throw new Error('Adresse introuvable.');
-  start=[Number(data[0].lon),Number(data[0].lat)];
-  $('address').value=data[0].display_name;
-  showStart();
+$('gpsBtn').onclick=locate;$('gpsFromPanel').onclick=locate;
+async function geocode(){
+ const q=$('address').value.trim();
+ if(!q)throw Error('Indique un point de départ.');
+ const res=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));
+ if(!res.ok)throw Error('Recherche d’adresse indisponible.');
+ const data=await res.json();
+ if(!data.length)throw Error('Adresse introuvable.');
+ start=[+data[0].lon,+data[0].lat];
+ $('address').value=data[0].display_name;showStart();
 }
 function showStart(){
-  if(startMarker)map.removeLayer(startMarker);
-  startMarker=L.marker([start[1],start[0]]).addTo(map).bindPopup('Départ MyRun');
-  map.setView([start[1],start[0]],13);
+ if(startMarker)map.removeLayer(startMarker);
+ startMarker=L.marker([start[1],start[0]]).addTo(map).bindPopup('Départ MyRun');
+ map.setView([start[1],start[0]],14);
 }
-$('locBtn').onclick=async()=>{
-  try{await geocode($('address').value);status('Départ enregistré.')}
-  catch(e){status(e.message,true)}
+$('searchAddress').onclick=async()=>{
+ try{await geocode();toast('Départ enregistré')}
+ catch(e){toast(e.message)}
 };
-function locateGPS(){
-  if(!navigator.geolocation){status('GPS non disponible.',true);return}
-  status('Localisation GPS...');
-  navigator.geolocation.getCurrentPosition(pos=>{
-    start=[pos.coords.longitude,pos.coords.latitude];
-    $('address').value='Ma position GPS';
-    showStart();status('Position GPS enregistrée.');
-  },()=>{
-    status('Impossible de récupérer ta position GPS. Vérifie les autorisations.',true);
-  },{enableHighAccuracy:true,timeout:15000});
-}
-$('gpsBtn').onclick=locateGPS;
-$('gpsBtn2').onclick=locateGPS;
+$('centerBtn').onclick=()=>{
+ if(candidates.length&&candidates[selected])fitSelected();
+ else if(start)map.setView([start[1],start[0]],15);
+ else locate();
+};
 
-/* Moteur GraphHopper */
-async function graphhopper(seed,targetMeters,key){
-  const body={
-    profile:'foot',points:[start],algorithm:'round_trip',
-    'round_trip.distance':Math.round(targetMeters),
-    'round_trip.seed':seed,points_encoded:false,elevation:false,
-    instructions:false,details:['surface','road_class','road_environment']
-  };
-  const response=await fetch('https://graphhopper.com/api/1/route?key='+encodeURIComponent(key),{
-    method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify(body)
-  });
-  let data;
-  try{data=await response.json()}
-  catch{throw new Error('Réponse GraphHopper illisible (HTTP '+response.status+').')}
-  if(!response.ok){
-    const msg=data.message||data.hints?.[0]?.message||JSON.stringify(data);
-    throw new Error('GraphHopper HTTP '+response.status+' : '+msg);
+function haversine(a,b){
+ const R=6371000,rad=x=>x*Math.PI/180;
+ const d1=rad(b[1]-a[1]),d2=rad(b[0]-a[0]);
+ const h=Math.sin(d1/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(d2/2)**2;
+ return 2*R*Math.asin(Math.sqrt(h));
+}
+function length(coords){
+ let n=0;for(let i=1;i<coords.length;i++)n+=haversine(coords[i-1],coords[i]);return n;
+}
+function samples(coords,step=50){
+ let out=[],travel=0,next=0;
+ for(let i=1;i<coords.length;i++){
+  const seg=haversine(coords[i-1],coords[i]);if(!seg)continue;
+  while(next<=travel+seg){
+   const t=(next-travel)/seg;
+   out.push([coords[i-1][0]+(coords[i][0]-coords[i-1][0])*t,
+    coords[i-1][1]+(coords[i][1]-coords[i-1][1])*t,next]);
+   next+=step;
   }
-  if(!data.paths||!data.paths.length)throw new Error('Aucun itinéraire retourné.');
-  const path=data.paths[0],coords=path.points?.coordinates;
-  if(!Array.isArray(coords)||coords.length<10)throw new Error('Géométrie du parcours invalide.');
-  return{
-    seed,coords,km:path.distance/1000,details:path.details||{},
-    overlap:overlapRatio(coords),dplus:0
-  };
+  travel+=seg;
+ }
+ return out;
+}
+function loopOverlap(coords){
+ const s=samples(coords,50),total=length(coords);let repeated=0,n=0;
+ for(let i=0;i<s.length;i++){
+  if(s[i][2]<250||s[i][2]>total-250)continue;
+  n++;let found=false;
+  for(let j=0;j<i;j++){
+   if(s[i][2]-s[j][2]<300)continue;
+   if(haversine(s[i],s[j])<25){found=true;break}
+  }
+  if(found)repeated++;
+ }
+ return n?repeated/n:0;
+}
+function similarity(route,other){
+ const a=samples(route,100),b=samples(other,100);
+ if(!a.length)return 1;
+ let n=0;
+ for(const p of a)if(b.some(q=>haversine(p,q)<30))n++;
+ return n/a.length;
+}
+async function graphhopper(seed,target,key){
+ const body={
+  profile:'foot',points:[start],algorithm:'round_trip',
+  'round_trip.distance':Math.round(target),
+  'round_trip.seed':seed,points_encoded:false,elevation:false,
+  instructions:false,details:['surface','road_class','road_environment']
+ };
+ const res=await fetch('https://graphhopper.com/api/1/route?key='+encodeURIComponent(key),{
+  method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)
+ });
+ let data;try{data=await res.json()}catch{throw Error('Réponse GraphHopper illisible.')}
+ if(!res.ok)throw Error(data.message||'Erreur GraphHopper HTTP '+res.status);
+ const path=data.paths?.[0],coords=path?.points?.coordinates;
+ if(!coords||coords.length<10)throw Error('Parcours invalide.');
+ return {coords,km:path.distance/1000,details:path.details||{},overlap:loopOverlap(coords),dplus:0,seed};
+}
+async function elevation(coords){
+ const count=Math.min(100,coords.length),pts=[];
+ for(let i=0;i<count;i++)pts.push(coords[Math.round(i*(coords.length-1)/(count-1))]);
+ const qs='latitude='+pts.map(p=>p[1]).join(',')+'&longitude='+pts.map(p=>p[0]).join(',');
+ const res=await fetch('https://api.open-meteo.com/v1/elevation?'+qs);
+ if(!res.ok)throw Error('Altitude indisponible');
+ const data=await res.json();let gain=0,last=null;
+ for(const v of data.elevation||[]){
+  if(!Number.isFinite(v))continue;
+  if(last!==null&&v-last>2)gain+=v-last;
+  last=v;
+ }
+ return Math.round(gain);
+}
+function surfaceDescription(details,coords){
+ const ranges=details.surface||[];
+ if(!ranges.length)return 'Surfaces non renseignées';
+ const cum=[0];
+ for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+haversine(coords[i-1],coords[i]));
+ const totals={};
+ for(const r of ranges){
+  const a=Math.max(0,Math.min(coords.length-1,+r[0]));
+  const b=Math.max(a,Math.min(coords.length-1,+r[1]));
+  const key=String(r[2]||'Inconnu').toUpperCase();
+  totals[key]=(totals[key]||0)+Math.max(0,(cum[b]||0)-(cum[a]||0));
+ }
+ const total=Object.values(totals).reduce((a,b)=>a+b,0);
+ const names={ASPHALT:'Route',PAVED:'Revêtu',UNPAVED:'Non revêtu',GRAVEL:'Gravier',GROUND:'Terre',DIRT:'Terre',FINE_GRAVEL:'Gravier fin',GRASS:'Herbe'};
+ return Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,3)
+  .map(([k,v])=>(names[k]||k)+' '+Math.round(v/total*100)+'%').join(' · ');
+}
+function surfaceScore(r,terrain){
+ const ranges=r.details.surface||[];if(!ranges.length)return 0;
+ const cum=[0];for(let i=1;i<r.coords.length;i++)cum.push(cum[i-1]+haversine(r.coords[i-1],r.coords[i]));
+ let paved=0,unpaved=0,total=0;
+ for(const item of ranges){
+  const a=Math.max(0,Math.min(r.coords.length-1,+item[0]));
+  const b=Math.max(a,Math.min(r.coords.length-1,+item[1]));
+  const d=Math.max(0,(cum[b]||0)-(cum[a]||0)),s=String(item[2]).toUpperCase();total+=d;
+  if(['ASPHALT','PAVED','CONCRETE'].includes(s))paved+=d;
+  else if(['GRAVEL','GROUND','DIRT','GRASS','FINE_GRAVEL','UNPAVED'].includes(s))unpaved+=d;
+ }
+ if(!total)return 0;
+ if(terrain==='trail')return unpaved/total;
+ if(terrain==='road')return paved/total;
+ return 1-Math.abs(paved/total-.5);
+}
+function score(r,target,dplus,terrain){
+ return Math.abs(r.km-target)/target*3+
+ (dplus?Math.abs(r.dplus-dplus)/Math.max(dplus,100)*.7:0)+
+ r.overlap*3-surfaceScore(r,terrain)*.25;
 }
 
-/* Affichage de la carte et des parcours */
-function clearMap(){
-  layers.forEach(l=>map.removeLayer(l));layers=[];
-}
+function clearRoutes(){layers.forEach(l=>map.removeLayer(l));layers=[]}
 function drawRoutes(){
-  clearMap();
-  candidates.forEach((r,i)=>{
-    const latlngs=r.coords.map(p=>[p[1],p[0]]);
-    const halo=L.polyline(latlngs,{
-      color:'#07101f',weight:selected===i?12:9,opacity:.95,
-      lineCap:'round',lineJoin:'round'
-    }).addTo(map);
-    const line=L.polyline(latlngs,{
-      color:COLORS[i%COLORS.length],weight:selected===i?7:5,
-      opacity:selected===i?1:.9,lineCap:'round',lineJoin:'round'
-    }).addTo(map);
-    [halo,line].forEach(layer=>{
-      layer.on('click',()=>selectRoute(i));layers.push(layer);
-    });
+ clearRoutes();
+ candidates.forEach((r,i)=>{
+  const latlng=r.coords.map(p=>[p[1],p[0]]);
+  const active=i===selected;
+  const opacity=active?1:.13;
+  const halo=L.polyline(latlng,{
+   color:active?'#ffffff':'#182438',weight:active?13:7,opacity:active?.8:.1,
+   lineCap:'round',lineJoin:'round'
+  }).addTo(map);
+  const line=L.polyline(latlng,{
+   color:active?'#baff35':COLORS[i%3],
+   weight:active?7:3,opacity:opacity,
+   lineCap:'round',lineJoin:'round'
+  }).addTo(map);
+  [halo,line].forEach(layer=>{
+   layer.on('click',()=>selectRoute(i));layers.push(layer);
   });
-  if(candidates.length){
-    map.fitBounds(L.featureGroup(layers).getBounds().pad(.15));
-    refreshMap();
-  }
+ });
 }
-function selectRoute(index){
-  selected=index;drawRoutes();renderCards();
+function fitSelected(){
+ const r=candidates[selected];if(!r)return;
+ const line=L.latLngBounds(r.coords.map(p=>[p[1],p[0]]));
+ map.fitBounds(line.pad(.18),{animate:true});
 }
-function renderCards(){
-  const box=$('results');box.innerHTML='';
-  candidates.forEach((r,i)=>{
-    const card=document.createElement('div');
-    card.className='route '+(selected===i?'selected':'');
-    const name=['Boucle A','Boucle B','Boucle C'][i]||('Boucle '+(i+1));
-    card.innerHTML=`
-      <div class="routeTop">
-        <div class="routeName">${name}</div>
-        <span class="tag">${selected===i?'SÉLECTIONNÉE':'CHOISIR'}</span>
-      </div>
-      <div class="routeStats">
-        <div class="stat"><strong>${r.km.toFixed(1)} km</strong><small>Distance</small></div>
-        <div class="stat"><strong>${Math.round(r.dplus)} m</strong><small>Dénivelé +</small></div>
-        <div class="stat"><strong>${Math.round(r.overlap*100)}%</strong><small>Répétition</small></div>
-        <div class="stat"><strong>${formatDuration(r.km*currentPaceSeconds()/60)}</strong><small>Durée estimée</small></div>
-      </div>
-      <p class="surface">${surfaceStats(r.details,r.coords)}</p>`;
-    card.onclick=()=>selectRoute(i);
-    box.appendChild(card);
-  });
-  $('exportBtn').classList.toggle('hidden',selected===null);
+function selectRoute(i){
+ selected=i;drawRoutes();renderResults();fitSelected();
 }
-function friendlyError(message){
-  if(/401|403|unauthorized|invalid.*key|API key/i.test(message))
-    return 'Clé API refusée. Vérifie ta clé GraphHopper.';
-  if(/429|quota|limit|credit/i.test(message))
-    return 'Limite ou quota GraphHopper atteint. Réessaie plus tard.';
-  return message;
+function renderResults(){
+ const box=$('results');box.innerHTML='';
+ candidates.forEach((r,i)=>{
+  const card=document.createElement('div');
+  card.className='result '+(i===selected?'selected':'dimmed');
+  const name=['Boucle A','Boucle B','Boucle C'][i]||('Boucle '+(i+1));
+  card.innerHTML=`
+   <div class="resultTop">
+    <div class="resultName">${name} ${i===selected?'✓':''}</div>
+    ${i===selected?'<span class="resultTag">CHOISI</span>':''}
+   </div>
+   <div class="stats">
+    <div class="stat"><strong>${r.km.toFixed(1)} km</strong><small>Distance</small></div>
+    <div class="stat"><strong>${r.dplus} m</strong><small>Dénivelé +</small></div>
+    <div class="stat"><strong>${Math.round(r.overlap*100)}%</strong><small>Répétition</small></div>
+    <div class="stat"><strong>${formatTime(r.km*Number($('pace').value)/60)}</strong><small>Durée approx.</small></div>
+   </div>
+   <div class="hint">${surfaceDescription(r.details,r.coords)}</div>`;
+  card.onclick=()=>selectRoute(i);
+  box.appendChild(card);
+ });
 }
-
-/* Génération de plusieurs boucles */
 async function generate(){
-  const key=$('apiKey').value.trim(),mode=routeMode;
-  const target=mode==='distance'?
-    Number($('distance').value):
-    Number($('duration').value)*60/currentPaceSeconds();
-  const targetDplus=Number($('elevation').value);
-  const terrain=$('terrain').value,wanted=Number($('count').value);
-
-  if(!key){status('Ajoute ta clé API GraphHopper.',true);return}
-  if(!Number.isFinite(target)||target<2||target>60){
-    status('Distance calculée comprise entre 2 et 60 km.',true);return;
+ if(busy)return;
+ const key=$('apiKey').value.trim();
+ if(!key){toast('Ajoute ta clé GraphHopper');openPanel('settings');return}
+ const target=mode==='distance'?Number($('distance').value):
+  Number($('duration').value)*60/Number($('pace').value);
+ const dplus=Number($('elevation').value),terrain=$('terrain').value;
+ const wanted=Number($('count').value);
+ if(!Number.isFinite(target)||target<2||target>60){toast('Distance comprise entre 2 et 60 km');return}
+ busy=true;$('generateBtn').disabled=true;$('generateNav').disabled=true;
+ openPanel('settings');setStatus('Préparation du calcul...');setProgress(0);
+ try{
+  if(!start)await geocode();
+  candidates=[];selected=0;clearRoutes();$('results').innerHTML='';
+  const pool=[];let failures=0,lastError='';
+  for(let i=0;i<18;i++){
+   setStatus('Recherche de boucles différentes : '+(i+1)+'/18');
+   setProgress(Math.round((i+1)/18*100));
+   try{
+    const r=await graphhopper(2100+i,target*1000,key);
+    if(r.km>=target*.72&&r.km<=target*1.30&&r.overlap<.30)pool.push(r);
+   }catch(e){failures++;lastError=e.message;if(failures>=4)break}
+   if(i<17)await new Promise(resolve=>setTimeout(resolve,300));
   }
-  if(!Number.isFinite(targetDplus)||targetDplus<0||targetDplus>3000){
-    status('Dénivelé compris entre 0 et 3000 m.',true);return;
+  if(!pool.length)throw Error(lastError||'Aucune boucle valide. Essaie une autre distance.');
+  for(let i=0;i<pool.length;i++){
+   try{pool[i].dplus=await elevation(pool[i].coords)}catch{pool[i].dplus=0}
   }
-  if(!start){
-    try{await geocode($('address').value)}
-    catch(e){status(e.message,true);return}
-  }
-
-  candidates=[];selected=null;clearMap();
-  $('results').textContent='Recherche de plusieurs boucles...';
-  $('exportBtn').classList.add('hidden');
-  $('generateBtn').disabled=true;
-
-  const pool=[],total=18;
-  let failures=0,lastError='';
-
-  for(let i=0;i<total;i++){
-    status(`Recherche de boucles différentes : ${i+1}/${total}...`);
-    progress(Math.round((i+1)/total*100));
-    try{
-      const r=await graphhopper(2100+i,target*1000,key);
-      const distanceOK=r.km>=target*.72&&r.km<=target*1.30;
-      const loopOK=r.overlap<.30;
-      if(distanceOK&&loopOK)pool.push(r);
-    }catch(e){
-      failures++;lastError=e.message;
-      if(failures>=4)break;
-    }
-    if(i<total-1)await new Promise(resolve=>setTimeout(resolve,300));
-  }
-
-  if(!pool.length){
-    $('generateBtn').disabled=false;
-    $('results').textContent='Aucune boucle satisfaisante trouvée.';
-    progress(0);
-    status(failures?friendlyError(lastError):
-      'Essaie une autre distance ou un autre point de départ.',true);
-    return;
-  }
-
-  pool.forEach(r=>r.score=scoreRoute(r,target,targetDplus,terrain));
+  pool.forEach(r=>r.score=score(r,target,dplus,terrain));
   pool.sort((a,b)=>a.score-b.score);
-
-  const chosen=[],thresholds=[.12,.20,.30,.45];
-  for(const threshold of thresholds){
-    for(const r of pool){
-      if(chosen.length>=wanted)break;
-      if(chosen.includes(r))continue;
-      const differentEnough=chosen.every(c=>
-        distinctFromExisting(r,[c])<threshold
-      );
-      if(differentEnough)chosen.push(r);
-    }
+  const chosen=[];
+  for(const threshold of [.12,.20,.30,.45]){
+   for(const r of pool){
     if(chosen.length>=wanted)break;
+    if(chosen.includes(r))continue;
+    if(chosen.every(c=>similarity(r.coords,c.coords)<threshold))chosen.push(r);
+   }
+   if(chosen.length>=wanted)break;
   }
-  if(chosen.length<wanted){
-    for(const r of pool){
-      if(chosen.length>=wanted)break;
-      if(!chosen.includes(r))chosen.push(r);
-    }
-  }
-
-  const finalRoutes=chosen.slice(0,wanted);
-  status('Calcul du dénivelé des parcours...');
-  for(let i=0;i<finalRoutes.length;i++){
-    try{finalRoutes[i].dplus=await getElevationGain(finalRoutes[i].coords)}
-    catch(e){finalRoutes[i].dplus=0}
-  }
-
-  candidates=finalRoutes;selected=0;
-  drawRoutes();renderCards();
-  $('generateBtn').disabled=false;progress(100);
-  status(`${candidates.length} parcours proposés parmi ${pool.length} boucles valides.
-Objectif : ${target.toFixed(1)} km${mode==='duration'?' · '+formatDuration(Number($('duration').value))+' à '+formatPace(currentPaceSeconds()):''}.`);
-  refreshMap();
+  for(const r of pool){if(chosen.length>=wanted)break;if(!chosen.includes(r))chosen.push(r)}
+  candidates=chosen.slice(0,wanted);selected=0;
+  drawRoutes();renderResults();fitSelected();
+  openPanel('results');
+  setStatus(candidates.length+' parcours proposés. Sélectionne celui que tu préfères.');
+  toast(candidates.length+' boucles prêtes');
+ }catch(e){
+  setStatus(e.message,true);toast(e.message);
+ }finally{
+  busy=false;$('generateBtn').disabled=false;$('generateNav').disabled=false;
+  setProgress(100);
+ }
 }
 $('generateBtn').onclick=generate;
+$('generateNav').onclick=()=>generate();
 
-/* Export GPX pour COROS */
 function exportGPX(){
-  if(selected===null||!candidates[selected])return;
-  const r=candidates[selected];
-  const name='MyRun_Boucle_'+r.km.toFixed(1)+'km';
-  const points=r.coords.map(p=>
-    `<trkpt lat="${p[1]}" lon="${p[0]}"></trkpt>`
-  ).join('');
-  const gpx=`<?xml version="1.0" encoding="UTF-8"?>
+ const r=candidates[selected];if(!r)return;
+ const name='MyRun_Boucle_'+r.km.toFixed(1)+'km';
+ const points=r.coords.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}"></trkpt>`).join('');
+ const gpx=`<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="MyRun" xmlns="http://www.topografix.com/GPX/1/1">
 <metadata><name>${name}</name></metadata>
 <trk><name>${name}</name><trkseg>${points}</trkseg></trk></gpx>`;
-  const blob=new Blob([gpx],{type:'application/gpx+xml'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download=name+'.gpx';a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const blob=new Blob([gpx],{type:'application/gpx+xml'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name+'.gpx';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
 $('exportBtn').onclick=exportGPX;
-
-/* Ajustement de la carte au redimensionnement */
-window.addEventListener('resize',refreshMap);
-window.addEventListener('orientationchange',refreshMap);
-document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden)refreshMap();
-});
-refreshMap();
+window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(),200));
+window.addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize(),350));
+setTimeout(()=>map.invalidateSize(),300);
 </script>
 </body>
 </html>
